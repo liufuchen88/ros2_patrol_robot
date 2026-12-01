@@ -1,0 +1,60 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+    <xacro:macro name="fishbot_ros2_control">
+        
+        <!-- 1. 声明硬件系统与接口 -->
+        <ros2_control name="FishBotGazeboSystem" type="system">
+            <hardware>
+                <!-- 调用 Gazebo 的 ros2_control 插件作为硬件接口 -->
+                <plugin>gazebo_ros2_control/GazeboSystem</plugin>
+            </hardware>
+            
+            <!-- 左轮关节配置 -->
+            <joint name="left_wheel_joint">
+                <!-- 控制器可以发送给硬件的指令 -->
+                <command_interface name="velocity">
+                    <param name="min">-1</param>
+                    <param name="max">1</param>
+                </command_interface>
+                <command_interface name="effort">
+                    <param name="min">-0.1</param>
+                    <param name="max">0.1</param>
+                </command_interface>
+                
+                <!-- 硬件可以反馈给控制器的状态 -->
+                <state_interface name="position" />
+                <state_interface name="velocity" />
+                <state_interface name="effort" />
+            </joint>
+            
+            <!-- 右轮关节配置 -->
+            <joint name="right_wheel_joint">
+                <command_interface name="velocity">
+                    <param name="min">-1</param>
+                    <param name="max">1</param>
+                </command_interface>
+                <command_interface name="effort">
+                    <param name="min">-0.1</param>
+                    <param name="max">0.1</param>
+                </command_interface>
+                
+                <state_interface name="position" />
+                <state_interface name="velocity" />
+                <state_interface name="effort" />
+            </joint>
+        </ros2_control>
+
+        <!-- 2. 加载 Gazebo 专用控制插件，并引入参数文件 -->
+        <gazebo>
+            <plugin filename="libgazebo_ros2_control.so" name="gazebo_ros2_control">
+                <!-- 指向配置了控制器类型和参数（如轮距、轮径）的 YAML 文件 -->
+                <parameters>$(find fishbot_description)/config/fishbot_ros2_controller.yaml</parameters>
+                <ros>
+                    <remapping>/fishbot_diff_drive_controller/odom:=/odom</remapping>
+                    <remapping>/fishbot_diff_drive_controller/cmd_vel_unstamped:=/cmd_vel</remapping>
+                </ros>
+            </plugin>
+        </gazebo>
+        
+    </xacro:macro>
+</robot>
